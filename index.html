@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Travel Story Planner</title>
+<style>
+*{box-sizing:border-box}
+body{
+font-family: -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+margin:0;
+background:linear-gradient(135deg,#f6f7fb,#eef1ff);
+color:#222;
+padding:30px;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+background:white;
+padding:28px;
+border-radius:18px;
+box-shadow:0 20px 50px rgba(0,0,0,0.08);
+animation:fadeIn .6s ease;
+}
+
+h1{
+text-align:center;
+margin-top:0;
+font-size:28px;
+}
+
+.section{
+margin-top:20px;
+}
+
+label{
+font-weight:600;
+font-size:14px;
+}
+
+input,textarea,select{
+width:100%;
+padding:10px;
+border-radius:8px;
+border:1px solid #ddd;
+margin-top:6px;
+font-size:14px;
+}
+
+button{
+margin-top:16px;
+background:#000;
+color:white;
+border:none;
+padding:12px;
+border-radius:10px;
+cursor:pointer;
+font-weight:600;
+transition:0.2s;
+}
+
+button:hover{
+transform:translateY(-2px);
+box-shadow:0 8px 20px rgba(0,0,0,0.15);
+}
+
+.dayCard{
+margin-top:20px;
+padding:18px;
+border-radius:14px;
+background:#fafafa;
+border:1px solid #eee;
+animation:slideUp .4s ease;
+}
+
+.dayHeader{
+font-size:18px;
+font-weight:700;
+margin-bottom:6px;
+}
+
+.mapLink{
+font-size:13px;
+margin-top:6px;
+}
+
+.mapLink a{
+color:#4a67ff;
+text-decoration:none;
+}
+
+.budget{
+margin-top:10px;
+font-weight:600;
+color:#444;
+}
+
+@keyframes fadeIn{
+from{opacity:0;transform:translateY(10px)}
+to{opacity:1;transform:translateY(0)}
+}
+
+@keyframes slideUp{
+from{opacity:0;transform:translateY(20px)}
+to{opacity:1;transform:translateY(0)}
+}
+
+.totalBudget{
+margin-top:25px;
+padding:14px;
+background:#f1f3ff;
+border-radius:10px;
+font-weight:700;
+text-align:center;
+}
+
+.small{
+font-size:12px;
+color:#777;
+text-align:center;
+margin-top:8px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>✨ Travel Story Planner</h1>
+<div class="small">Plan trips and share the link with friends or your partner</div>
+
+<div class="section">
+<label>Day</label>
+<select id="day">
+<option>Day 1</option>
+<option>Day 2</option>
+<option>Day 3</option>
+<option>Day 4</option>
+<option>Day 5</option>
+</select>
+</div>
+
+<div class="section">
+<label>Activity / Place</label>
+<input id="place" placeholder="Example: Shibuya Crossing / Cafe hopping" />
+</div>
+
+<div class="section">
+<label>Notes</label>
+<textarea id="notes" rows="3" placeholder="Food, plan, reminders..."></textarea>
+</div>
+
+<div class="section">
+<label>Google Maps Link</label>
+<input id="map" placeholder="Paste Google Maps link" />
+</div>
+
+<div class="section">
+<label>Estimated Budget (VND)</label>
+<input id="budget" type="number" placeholder="Example: 500000" />
+</div>
+
+<button onclick="addPlan()">Add to itinerary</button>
+
+<div id="list"></div>
+
+<div class="totalBudget" id="totalBudget">
+Total Estimated Budget: 0 VND
+</div>
+
+</div>
+
+<script>
+let plans = JSON.parse(localStorage.getItem("travelPlans") || "[]")
+
+function save(){
+localStorage.setItem("travelPlans",JSON.stringify(plans))
+}
+
+function render(){
+const list=document.getElementById("list")
+list.innerHTML=""
+
+let total=0
+
+plans.forEach(p=>{
+const div=document.createElement("div")
+div.className="dayCard"
+
+if(p.budget) total+=Number(p.budget)
+
+let mapHTML=""
+if(p.map){
+mapHTML=`<div class='mapLink'>📍 <a href="${p.map}" target="_blank">Open in Google Maps</a></div>`
+}
+
+let budgetHTML=""
+if(p.budget){
+budgetHTML=`<div class='budget'>💰 Budget: ${Number(p.budget).toLocaleString()} VND</div>`
+}
+
+
+div.innerHTML=`
+<div class="dayHeader">${p.day}</div>
+<div><strong>${p.place}</strong></div>
+<div>${p.notes}</div>
+${mapHTML}
+${budgetHTML}
+`
+
+list.appendChild(div)
+})
+
+
+document.getElementById("totalBudget").innerText=
+"Total Estimated Budget: " + total.toLocaleString() + " VND"
+}
+
+function addPlan(){
+const day=document.getElementById("day").value
+const place=document.getElementById("place").value
+const notes=document.getElementById("notes").value
+const map=document.getElementById("map").value
+const budget=document.getElementById("budget").value
+
+if(!place) return alert("Please enter a place or activity")
+
+plans.push({day,place,notes,map,budget})
+
+save()
+render()
+
+place.value=""
+notes.value=""
+map.value=""
+budget.value=""
+}
+
+render()
+
+</script>
+
+</body>
+</html>
